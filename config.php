@@ -1,20 +1,20 @@
 <?php
 declare(strict_types=1);
 
-// Database type selection: 'sqlite' or 'mysql'
+// Выбор базы данных: 'sqlite' или 'mysql'
 define('DB_TYPE', 'sqlite');
 
-// SQLite configuration
+// Настройки SQLite
 define('SQLITE_FILE', __DIR__ . '/database.sqlite');
 
-// MySQL configuration (for production or review)
+// Настройки MySQL
 define('DB_HOST', 'localhost');
 define('DB_PORT', '3306');
 define('DB_NAME', 'articles_db');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 
-// Start secure session
+// Запуск сессии
 if (session_status() === PHP_SESSION_NONE) {
     session_start([
         'cookie_httponly' => true,
@@ -23,7 +23,7 @@ if (session_status() === PHP_SESSION_NONE) {
     ]);
 }
 
-// Get PDO connection (Singleton)
+// Подключение к БД (Singleton)
 function getDbConnection(): PDO {
     static $pdo = null;
 
@@ -34,7 +34,7 @@ function getDbConnection(): PDO {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             ]);
             
-            // Auto-create table for SQLite to make it run out-of-the-box
+            // Автоматическое создание таблицы для SQLite
             $pdo->exec("CREATE TABLE IF NOT EXISTS articles (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title VARCHAR(255) NOT NULL,
@@ -60,12 +60,12 @@ function getDbConnection(): PDO {
     return $pdo;
 }
 
-// Escape output for XSS protection
+// Экранирование для защиты от XSS
 function esc(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
-// Generate CSRF token
+// Генерация CSRF-токена
 function generateCsrfToken(): string {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -73,7 +73,7 @@ function generateCsrfToken(): string {
     return $_SESSION['csrf_token'];
 }
 
-// Validate CSRF token
+// Проверка CSRF-токена
 function validateCsrfToken(?string $token): bool {
     if ($token === null || empty($_SESSION['csrf_token'])) {
         return false;
@@ -81,7 +81,7 @@ function validateCsrfToken(?string $token): bool {
     return hash_equals($_SESSION['csrf_token'], $token);
 }
 
-// Set flash message
+// Установка flash-сообщения
 function setFlashMessage(string $type, string $message): void {
     $_SESSION['flash'] = [
         'type' => $type,
@@ -89,7 +89,7 @@ function setFlashMessage(string $type, string $message): void {
     ];
 }
 
-// Get flash message
+// Получение flash-сообщения
 function getFlashMessage(): ?array {
     if (isset($_SESSION['flash'])) {
         $flash = $_SESSION['flash'];

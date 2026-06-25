@@ -6,18 +6,18 @@ require_once __DIR__ . '/config.php';
 $dbError = null;
 $pdo = null;
 
-// Connect to database
+// Подключение к базе данных
 try {
     $pdo = getDbConnection();
 } catch (PDOException $e) {
     $dbError = "Ma'lumotlar bazasiga ulanib bo'lmadi. Iltimos, config.php sozlamalarini tekshiring. / Не удалось подключиться к базе данных. Пожалуйста, проверьте настройки в config.php.";
 }
 
-// Add article
+// Добавление статьи
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
     $csrfToken = $_POST['csrf_token'] ?? '';
     
-    // Verify CSRF token
+    // Проверка CSRF-токена
     if (!validateCsrfToken($csrfToken)) {
         setFlashMessage('error', "Xavfsizlik kaliti mos kelmadi! / Неверный CSRF-токен безопасности!");
         header("Location: index.php");
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
     $title = trim($_POST['title'] ?? '');
     $author = trim($_POST['author'] ?? '');
 
-    // Input validation
+    // Валидация входных данных
     if ($title === '' || $author === '') {
         setFlashMessage('error', "Barcha maydonlarni to'ldirish majburiy! / Заполнение всех полей обязательно!");
     } elseif (mb_strlen($title) > 255) {
@@ -51,12 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
     exit;
 }
 
-// Delete article
+// Удаление статьи
 if (isset($_GET['action']) && $_GET['action'] === 'delete' && $pdo !== null) {
     $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
     $csrfToken = $_GET['csrf_token'] ?? '';
 
-    // Validate ID and CSRF
+    // Валидация ID и CSRF-токена
     if ($id === false || $id === null) {
         setFlashMessage('error', "Maqola ID si noto'g'ri! / Неверный ID статьи!");
     } elseif (!validateCsrfToken($csrfToken)) {
@@ -75,14 +75,14 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && $pdo !== null) {
     exit;
 }
 
-// Fetch articles (with search)
+// Получение списка статей (с поиском)
 $articles = [];
 $searchQuery = trim($_GET['search'] ?? '');
 
 if ($pdo !== null && $dbError === null) {
     try {
         if ($searchQuery !== '') {
-            // Search by title (prepared statement)
+            // Поиск по названию
             $stmt = $pdo->prepare("SELECT * FROM articles WHERE title LIKE :search ORDER BY created_at DESC");
             $stmt->execute(['search' => '%' . $searchQuery . '%']);
             $articles = $stmt->fetchAll();
@@ -95,7 +95,7 @@ if ($pdo !== null && $dbError === null) {
     }
 }
 
-// Initialize page tokens and messages
+// Инициализация токенов и сообщений для страницы
 $flash = getFlashMessage();
 $csrfToken = generateCsrfToken();
 ?>
